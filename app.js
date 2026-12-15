@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.0.1';
+  var APP_VERSION = '1.0.2';
   var STORAGE_KEY = 'agentCrewRoom.state.v1';
   var PREFS_KEY = 'agentCrewRoom.prefs.v1';
   var REQUEST_TIMEOUT = 30000;
@@ -1147,7 +1147,7 @@
     var quote = quoteOf(text) || '방금 지시';
     var id = agent.id;
 
-    if (id === 'pickle') return pickleDemo(quote, plan, topic);
+    if (id === 'pickle') return pickleDemo(quote, plan);
     if (id === 'duet') return duetDemo(quote, plan);
     if (id === 'modu') return moduDemo(quote, plan);
     if (id === 'muse') return museDemo(quote, plan, topic);
@@ -1169,12 +1169,13 @@
     return '감사합니다. 다음에도 @' + agent.name + ' 으로 불러 주세요.';
   }
 
-  function pickleDemo(quote, plan, topic) {
+  function pickleDemo(quote, plan) {
     return '지시 확인: "' + quote + '"\n\n' +
       '제가 잡은 실행 순서예요.\n' +
-      '1) ' + plan.checks[0] + ' 확인\n' +
-      '2) ' + plan.checks[1] + ' 비교\n' +
-      '3) ' + plan.checks[2] + ' 정리해서 후보 3개 보고\n\n' +
+      '1) 확인 — ' + plan.checks[0] + '\n' +
+      '2) 비교 — ' + plan.checks[1] + '\n' +
+      '3) 정리 — ' + plan.checks[2] + '\n' +
+      '마지막에 후보 3개로 보고드릴게요.\n\n' +
       '먼저 필요한 정보: ' + plan.ask[0] + ', ' + plan.ask[1] + '\n\n' +
       '※ 이 웹 버전은 서버가 없어 예약·전화·결제를 직접 실행하지 않아요. 아래 [지시문 복사]를 눌러 피클 앱에 붙여넣으면 제가 그대로 처리합니다.';
   }
