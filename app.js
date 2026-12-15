@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.0.0';
+  var APP_VERSION = '1.0.1';
   var STORAGE_KEY = 'agentCrewRoom.state.v1';
   var PREFS_KEY = 'agentCrewRoom.prefs.v1';
   var REQUEST_TIMEOUT = 30000;

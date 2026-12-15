@@ -5,7 +5,7 @@
 'use strict';
 
 var CACHE_PREFIX = 'agent-crew-room-';
-var CACHE_NAME = CACHE_PREFIX + 'v1.0.0';
+var CACHE_NAME = CACHE_PREFIX + 'v1.0.1';
 var CORE_ASSETS = [
   './',
   './index.html',
