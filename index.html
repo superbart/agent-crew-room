@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0" />
+<title>에이전트 크루 톡방</title>
+<meta name="description" content="아리·듀엣·모두의AI·뮤즈·닷츠·Kiro Crew가 한 방에서 답하는 멀티 에이전트 채팅. 설치 없이 브라우저에서 바로, iPhone 홈 화면에 추가해 앱처럼." />
+
+<!-- PWA / iOS 홈 화면 설치 -->
+<link rel="manifest" href="./manifest.webmanifest" />
+<meta name="theme-color" content="#F6F5F1" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#111215" media="(prefers-color-scheme: dark)" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="에이전트 크루" />
+<meta name="application-name" content="에이전트 크루 톡방" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="room-title-wrap">
+        <h1 class="room-title">✨ 에이전트 크루 톡방</h1>
+        <div class="room-sub">
+          <span class="conn-dot" id="connDot" aria-hidden="true"></span>
+          <span id="roomSub">방을 준비하는 중…</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn primary" id="installBtn" hidden type="button">⬇ 앱 설치</button>
+        <button class="icon-btn" type="button" onclick="ACR.openSheet('inviteSheet')">＋ 초대</button>
+        <button class="icon-btn" type="button" onclick="ACR.openSheet('apiSheet')">⚙ API</button>
+        <button class="icon-btn" type="button" onclick="ACR.openSheet('dataSheet')" aria-label="데이터와 설치 안내" title="데이터·설치 안내">⋯</button>
+      </div>
+    </div>
+    <div class="dock" id="agentDock" role="group" aria-label="에이전트 선택"></div>
+  </header>
+
+  <nav class="view-tabs" aria-label="보기 전환">
+    <button class="view-tab active" id="tabChat" type="button" onclick="ACR.switchTab('chat')">💬 대화방</button>
+    <button class="view-tab" id="tabBoard" type="button" onclick="ACR.switchTab('board')">📋 지시 보드 <span class="badge" id="taskBadge">0</span></button>
+  </nav>
+
+  <main class="main-grid">
+    <section class="chat-pane" id="chatPane" aria-label="대화">
+      <div class="messages" id="messagesEl" aria-live="polite"></div>
+      <div class="composer-wrap">
+        <div class="composer-tools">
+          <div class="target-hint" id="targetHint">지목 없음 · 참여 에이전트가 자동 응답</div>
+          <label class="task-toggle">
+            <input type="checkbox" id="asTaskCheck" checked />
+            지시 보드 등록
+          </label>
+        </div>
+        <div class="input-row">
+          <textarea id="msgInput" rows="1" placeholder="에이전트에게 지시하거나 @이름 으로 호출하세요…" aria-label="메시지 입력"></textarea>
+          <button class="send-btn" id="sendBtn" type="button" onclick="ACR.onSendClick()">전송</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="board-pane" id="boardPane" aria-label="지시 이행 보드">
+      <div class="board-head">
+        <h3>📋 지시 이행 보드</h3>
+        <button class="mini-action" type="button" onclick="ACR.copyBoardPrompt()">지시문 복사</button>
+      </div>
+      <div class="board-summary" id="boardSummary"></div>
+      <div id="tasksEl"></div>
+    </aside>
+  </main>
+</div>
+
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+<!-- ── 초대·관리 ─────────────────────────────────────── -->
+<div class="sheet-backdrop" id="inviteSheet" onclick="if(event.target===this) ACR.closeSheets()">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="inviteTitle">
+    <div class="sheet-head">
+      <h3 id="inviteTitle">👥 에이전트 초대 &amp; 추가</h3>
+      <button class="icon-btn" type="button" onclick="ACR.closeSheets()">닫기</button>
+    </div>
+    <div class="note-box">
+      방에 부를 에이전트를 고르세요. 초대한 에이전트만 대화에 답합니다.
+      상단 칩을 눌러 특정 에이전트만 지목할 수도 있어요.
+    </div>
+    <div id="inviteList"></div>
+
+    <div class="sheet-section-title">새 에이전트 직접 추가</div>
+    <div class="agent-row">
+      <input class="field" id="newName" placeholder="이름 (예: 퍼플렉시티)" maxlength="24" />
+      <input class="field" id="newProvider" placeholder="서비스명 (예: Perplexity)" maxlength="32" />
+      <input class="field" id="newRole" placeholder="역할 (예: 실시간 논문·뉴스 리서치)" maxlength="60" />
+      <div class="row-actions">
+        <button class="icon-btn primary" type="button" onclick="ACR.addCustomAgent()">방에 초대하기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── API 설정 ──────────────────────────────────────── -->
+<div class="sheet-backdrop" id="apiSheet" onclick="if(event.target===this) ACR.closeSheets()">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="apiTitle">
+    <div class="sheet-head">
+      <h3 id="apiTitle">⚙ 에이전트 API 연결</h3>
+      <button class="icon-btn" type="button" onclick="ACR.closeSheets()">닫기</button>
+    </div>
+    <div class="note-box">
+      • 키가 없는 에이전트는 <b>체험 모드</b>로 각자의 페르소나에 맞춰 바로 답합니다.<br/>
+      • 보유한 <b>OpenAI · Anthropic · Gemini · OpenAI 호환</b> 키나 <b>웹훅 URL</b>을 넣으면 이 브라우저에서 직접 호출해 <b>실시간 응답</b>으로 바뀝니다.<br/>
+      • 키는 서버로 보내지 않고 <b>이 브라우저(localStorage)에만</b> 저장됩니다. 공용 기기에서는 쓰지 마세요.
+    </div>
+    <div id="apiConfigList"></div>
+    <div class="sheet-section-title">초기화</div>
+    <div class="row-actions">
+      <button class="icon-btn danger" type="button" onclick="ACR.clearMessages()">대화 내역 비우기</button>
+      <button class="icon-btn danger" type="button" onclick="ACR.resetAll()">전체 초기화</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── 데이터·설치 안내 ───────────────────────────────── -->
+<div class="sheet-backdrop" id="dataSheet" onclick="if(event.target===this) ACR.closeSheets()">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dataTitle">
+    <div class="sheet-head">
+      <h3 id="dataTitle">⋯ 데이터 · 설치 안내</h3>
+      <button class="icon-btn" type="button" onclick="ACR.closeSheets()">닫기</button>
+    </div>
+
+    <div class="sheet-section-title">iPhone 홈 화면에 앱으로 설치</div>
+    <div class="note-box">
+      <b>Safari</b>에서 이 주소를 연 뒤 <b>공유(□↑)</b> → <b>홈 화면에 추가</b>를 누르면
+      주소창 없는 앱처럼 실행되고, 한 번 열어 두면 <b>오프라인에서도</b> 열립니다.<br/>
+      Android Chrome은 상단 <b>⬇ 앱 설치</b> 버튼을 쓰면 됩니다.
+    </div>
+
+    <div class="sheet-section-title">백업 · 복원</div>
+    <div class="note-box">
+      대화·에이전트·지시 보드·API 설정을 JSON 한 파일로 내려받거나 다시 불러옵니다.
+      브라우저 데이터를 지우면 함께 사라지니, 중요한 방은 백업해 두세요.
+    </div>
+    <div class="row-actions" style="margin-bottom:12px;">
+      <button class="icon-btn" type="button" onclick="ACR.exportData()">⤓ 내보내기 (JSON)</button>
+      <button class="icon-btn" type="button" onclick="ACR.pickImport()">⤒ 가져오기</button>
+      <input type="file" id="importFile" accept="application/json,.json" class="sr-only" />
+    </div>
+
+    <div class="sheet-section-title">상태</div>
+    <div class="kv"><span>앱 버전</span><b id="statVersion">-</b></div>
+    <div class="kv"><span>저장 공간 사용량</span><b id="statStorage">-</b></div>
+    <div class="kv"><span>오프라인 캐시</span><b id="statOffline">-</b></div>
+    <div class="kv"><span>연결 상태</span><b id="statNetwork">-</b></div>
+    <div class="kv"><span>호스팅 경로</span><b id="statBase">-</b></div>
+
+    <div class="sheet-section-title">동작 방식</div>
+    <div class="note-box">
+      이 페이지는 <b>서버 없는 순수 정적 웹앱</b>입니다. GitHub Pages·Netlify·Cloudflare Pages 어디에 올려도
+      같은 폴더 안의 상대 경로만 쓰므로 하위 경로(<code>/agent-crew-room/</code>)에서도 그대로 동작합니다.
+      API 키가 없어도 모든 기능을 체험할 수 있고, 키를 넣으면 해당 에이전트만 실제 모델로 답합니다.
+    </div>
+    <div class="row-actions">
+      <button class="icon-btn" type="button" onclick="ACR.copyDiagnostics()">진단 정보 복사</button>
+    </div>
+  </div>
+</div>
+
+<script src="./app.js" defer></script>
+</body>
+</html>

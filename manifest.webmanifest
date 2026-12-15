@@ -1,0 +1,50 @@
+{
+  "id": "./",
+  "name": "에이전트 크루 톡방",
+  "short_name": "에이전트 크루",
+  "description": "아리·듀엣·모두의AI·뮤즈·닷츠·Kiro Crew가 한 방에서 답하는 멀티 에이전트 채팅. API 키가 없어도 체험 모드로 바로 사용하고, 키를 넣으면 실시간 모델로 답합니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "background_color": "#F6F5F1",
+  "theme_color": "#7C5CFF",
+  "categories": ["productivity", "social", "utilities"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "대화방 열기",
+      "short_name": "대화방",
+      "url": "./index.html",
+      "description": "에이전트와 대화하기"
+    },
+    {
+      "name": "지시 보드",
+      "short_name": "지시 보드",
+      "url": "./index.html?tab=board",
+      "description": "등록된 지시 이행 상황 보기"
+    }
+  ],
+  "prefer_related_applications": false
+}
