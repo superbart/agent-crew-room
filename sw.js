@@ -5,7 +5,7 @@
 'use strict';
 
 var CACHE_PREFIX = 'agent-crew-room-';
-var CACHE_NAME = CACHE_PREFIX + 'v1.0.2';
+var CACHE_NAME = CACHE_PREFIX + 'v1.0.3';
 var CORE_ASSETS = [
   './',
   './index.html',
@@ -90,6 +90,24 @@ self.addEventListener('fetch', function (event) {
       }).catch(function () {
         return caches.match(scopedUrl('./index.html')).then(function (cached) {
           return cached || caches.match(scopedUrl('./')) || Response.error();
+        });
+      })
+    );
+    return;
+  }
+
+  // 스크립트·스타일은 네트워크 우선(새 버전이 바로 반영), 오프라인이면 캐시
+  if (req.destination === 'script' || req.destination === 'style') {
+    event.respondWith(
+      fetch(req).then(function (res) {
+        if (res && res.ok) {
+          var fresh = res.clone();
+          caches.open(CACHE_NAME).then(function (cache) { cache.put(req, fresh); }).catch(function () {});
+        }
+        return res;
+      }).catch(function () {
+        return caches.match(req, { ignoreSearch: true }).then(function (cached) {
+          return cached || Response.error();
         });
       })
     );
